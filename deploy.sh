@@ -6,16 +6,15 @@ if [[ -z "${NIXOS_HOST:-}" ]]; then
   exit 1
 fi
 
+# Secrets are NOT synced: secrets.yaml is sops-encrypted and committed, and is
+# decrypted on the host with its SSH host key. env.nix holds non-secret config only.
 rsync -rv \
   --delete \
-  --exclude './secrets/' \
+  --chmod=D700,F600 \
+  --exclude='/.git/' \
+  --exclude='/secrets/' \
   --rsync-path="sudo rsync" \
   ./ ${NIXOS_HOST}:/etc/nixos/
-
-rsync -rv \
-  --delete \
-  --rsync-path="sudo rsync" \
-  ./secrets/ ${NIXOS_HOST}:/etc/credentials/
 
 nixos-rebuild \
   --sudo \

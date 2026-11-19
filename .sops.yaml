@@ -1,0 +1,11 @@
+# Run `ssh-keyscan <host> | ssh-to-age` and paste the result as the host key below.
+# Only keys listed here can decrypt secrets.yaml. Do not add the nixos-lab server's key.
+keys:
+  - &remote--nixos-lab-proxy age17l8fmrlhwr4gln3u3m2l3l9ypk6rr6ws7pmhxp3jj4hxaywahqusujlxxq
+  - &deploy--ralphpig-nixos-zfs age10js05kng0s38kmnpyrsum2hf9pg0us4a7mc5d83n0ltscke9t9yqpn4k6d
+creation_rules:
+  - path_regex: secrets\.yaml$
+    key_groups:
+      - age:
+          - *remote--nixos-lab-proxy
+          - *deploy--ralphpig-nixos-zfs

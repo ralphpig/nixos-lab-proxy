@@ -1,16 +1,13 @@
 {
   cfg,
+  config,
   ...
 }:
 
 {
-  systemd.tmpfiles.rules = [
-    "z /etc/credentials/wireguard-private-key 0600 root root -"
-  ];
-
   systemd.services.wireguard-wg0.serviceConfig = {
     LoadCredential = [
-      "wireguard-private-key:/etc/credentials/wireguard-private-key"
+      "wireguard-private-key:${config.sops.secrets.wireguard_private_key.path}"
     ];
   };
 

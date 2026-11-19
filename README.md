@@ -17,5 +17,5 @@ This opens up a wireguard tunnel to my homelab for publicly exposed services.
 #### Config
 
 - Needs a `env.nix` based off `env.example.nix`
-- Secrets are stored in per-secret files in `/etc/credentials/`, copied from `./secrets/`
-  - `secrets/wireguard-private-key`
+- Secrets are stored encrypted in `secrets.yaml` (sops-nix); see `SECRETS.md`
+  - `wireguard_private_key`

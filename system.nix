@@ -9,11 +9,6 @@ in
 {
   _module.args.cfg = cfg;
 
-  # Ensure that all secret files' permission are set properly
-  system.activationScripts.fixSecrets.text = ''
-    ${pkgs.systemd}/bin/systemd-tmpfiles --create
-  '';
-
   time.timeZone = "America/New_York";
   networking = {
     hostName = "nixos-lab-proxy";
