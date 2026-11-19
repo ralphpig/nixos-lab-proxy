@@ -8,9 +8,24 @@ Secrets live in `secrets.yaml`, encrypted with [sops](https://github.com/getsops
 - Each listed key can decrypt the file on its own.
 - The server's key is derived from its SSH host key (`/etc/ssh/ssh_host_ed25519_key`). Its private half never leaves the server.
 - On deploy, `secrets.yaml` is rsynced as ciphertext. At activation the server decrypts it to `/run/secrets/<name>` (tmpfs, root-only). Nothing secret goes into the Nix store.
-- Secrets are declared in `secrets.nix` and used via `config.sops.secrets.<name>.path`.
+- Secrets are declared by the `proxy` module (`mod/proxy/`) from what's in `site.nix`, and used via `config.sops.secrets.<name>.path`.
 
-Current secrets: `wireguard_private_key`.
+Secrets the config expects:
+
+| Key | Used for |
+|---|---|
+| `wireguard/<lab>` | Each lab's WireGuard private key |
+| `cloudflare/<account>` | Each Cloudflare account's API token (Zone:Read + DNS:Edit on its domains) |
+
+In YAML, `a/b` keys are nested:
+
+```yaml
+wireguard:
+  home: ...
+  lab2: ...
+cloudflare:
+  personal: ...
+```
 
 ## Set up your own age key (once per deployer)
 
@@ -33,7 +48,7 @@ ssh-keyscan <host> 2>/dev/null | ssh-to-age
 sops secrets.yaml
 ```
 
-This decrypts into your editor and re-encrypts on save. Add a secret by adding a YAML key, then declare it in `secrets.nix`:
+This decrypts into your editor and re-encrypts on save. Keys for labs and Cloudflare accounts are declared automatically. For any other secret, add a YAML key and declare it in a module:
 
 ```nix
 sops.secrets.my_new_secret = { };
@@ -63,4 +78,4 @@ A new SSH host key means a new age key. Update the server key in `.sops.yaml`, t
 
 ## Never commit
 
-`keys.txt`, `env.nix`, `secrets/`, or any SSH private key.
+`keys.txt`, `site.nix`, `secrets/`, or any SSH private key.

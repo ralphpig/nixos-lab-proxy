@@ -7,7 +7,7 @@ if [[ -z "${NIXOS_HOST:-}" ]]; then
 fi
 
 # Secrets are NOT synced: secrets.yaml is sops-encrypted and committed, and is
-# decrypted on the host with its SSH host key. env.nix holds non-secret config only.
+# decrypted on the host with its SSH host key. site.nix holds non-secret config only.
 rsync -rv \
   --delete \
   --chmod=D700,F600 \

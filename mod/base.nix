@@ -1,27 +1,14 @@
-{
-  pkgs,
-  ...
-}:
+# General host setup, unrelated to proxying.
+{ pkgs, ... }:
 
-let
-  cfg = import ./env.nix;
-in
 {
-  _module.args.cfg = cfg;
-
   time.timeZone = "America/New_York";
-  networking = {
-    hostName = "nixos-lab-proxy";
-  };
+  networking.hostName = "nixos-lab-proxy";
 
   services.openssh = {
     enable = true;
     # Default in DigitalOcean image
     # settings.permitRootLogin = "prohibit-password";
-  };
-
-  users.users.root = {
-    openssh.authorizedKeys.keys = cfg.root_user.ssh_public_keys;
   };
 
   nix.settings = {

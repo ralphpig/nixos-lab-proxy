@@ -1,3 +1,4 @@
 secrets/
-env.nix
+site.nix
 deploy.env.sh
+env.nix
