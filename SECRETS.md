@@ -14,18 +14,24 @@ Secrets the config expects:
 
 | Key | Used for |
 |---|---|
-| `wireguard/<lab>` | Each lab's WireGuard private key |
+| `wireguard/<lab>/private_key` | Each lab's WireGuard private key (`wg genkey`) |
+| `wireguard/<lab>/preshared_key` | Each lab's WireGuard pre-shared key (`wg genpsk`), only if `peer.presharedKey = true` |
 | `cloudflare/<account>` | Each Cloudflare account's API token (Zone:Read + DNS:Edit on its domains) |
 
 In YAML, `a/b` keys are nested:
 
 ```yaml
 wireguard:
-  home: ...
-  lab2: ...
+  home:
+    private_key: ...
+    preshared_key: ...
+  lab2:
+    private_key: ...
 cloudflare:
   personal: ...
 ```
+
+The pre-shared key must be set to the same value on the lab's side of the tunnel.
 
 ## Set up your own age key (once per deployer)
 

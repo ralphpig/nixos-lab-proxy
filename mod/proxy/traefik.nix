@@ -2,8 +2,8 @@
 let
   cfg = config.proxy;
 
-  # A service's backend IP: its own `host`, or its lab's default.
-  backendHost = svc: if svc.host != null then svc.host else cfg.labs.${svc.lab}.host;
+  # A service's backend IP: its own `host`, or its lab's `defaultHost`.
+  backendHost = svc: if svc.host != null then svc.host else cfg.labs.${svc.lab}.defaultHost;
 
   # Port 443 is needed for terminated HTTPS and for passthrough.
   hasHttps = cfg.https != { } || cfg.passthrough != { };

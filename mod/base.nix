@@ -1,5 +1,5 @@
 # General host setup, unrelated to proxying.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   time.timeZone = "America/New_York";
@@ -8,7 +8,7 @@
   services.openssh = {
     enable = true;
     # Default in DigitalOcean image
-    # settings.permitRootLogin = "prohibit-password";
+    settings.PermitRootLogin = lib.mkForce "prohibit-password";
   };
 
   nix.settings = {

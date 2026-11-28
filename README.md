@@ -28,13 +28,14 @@ The intent is for this to act as a single entrypoint / DMZ for any publicly expo
   proxy = {
     acmeEmail = "you@example.com";
 
-    # A lab is one WireGuard tunnel. Private key: sops key `wireguard/<lab>`.
+    # A lab is one WireGuard tunnel. Private key: sops key `wireguard/<lab>/private_key`.
     labs.home = {
       address = "10.65.99.2/29";      # this proxy's tunnel address
-      host = "10.65.10.100";          # default backend for services in this lab
+      defaultHost = "10.65.10.100";   # default backend for services in this lab
       peer = {
         endpoint = "home.example.com:51820";
         publicKey = "...";
+        presharedKey = true;          # optional; sops key `wireguard/<lab>/preshared_key`
         allowedIPs = [ "10.65.10.0/24" "10.65.99.1/32" ];
       };
     };
@@ -51,7 +52,7 @@ The intent is for this to act as a single entrypoint / DMZ for any publicly expo
 ```
 
 - **New service:** one line under `tcp`, `udp`, `https` or `passthrough`. `passthrough` needs no cert here; the hostname is read from the TLS handshake (SNI) and the still-encrypted stream goes to the backend.
-- **New lab:** a `labs.<name>` block, plus `wireguard.<name>` in `secrets.yaml`.
+- **New lab:** a `labs.<name>` block, plus `wireguard.<name>.private_key` (and `preshared_key` if used) in `secrets.yaml`.
 - **New domain:** add it to a `cloudflare.<account>.domains` list (plus `cloudflare.<account>` in `secrets.yaml` for a new account).
 
 Cert renewals restart Traefik, which drops game connections, so renewals run between 04:00 and 05:00.

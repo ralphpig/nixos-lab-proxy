@@ -14,7 +14,7 @@ let
       type = types.nullOr types.str;
       default = null;
       example = "10.65.10.50";
-      description = "Backend IP. Defaults to the lab's `host`.";
+      description = "Backend IP. Defaults to the lab's `defaultHost`.";
     };
   };
 
@@ -116,15 +116,15 @@ let
           example = "10.65.99.2/29";
           description = "This proxy's address on the tunnel, with prefix length.";
         };
-        host = mkOption {
+        defaultHost = mkOption {
           type = types.str;
           example = "10.65.10.100";
           description = "Default backend IP for services in this lab.";
         };
         privateKeySecret = mkOption {
           type = types.str;
-          default = "wireguard/${name}";
-          defaultText = lib.literalExpression ''"wireguard/<lab name>"'';
+          default = "wireguard/${name}/private_key";
+          defaultText = lib.literalExpression ''"wireguard/<lab name>/private_key"'';
           description = "sops key in secrets.yaml holding this tunnel's private key.";
         };
         peer = {
@@ -136,6 +136,20 @@ let
           publicKey = mkOption {
             type = types.str;
             description = "The lab's WireGuard public key.";
+          };
+          presharedKey = mkOption {
+            type = types.bool;
+            default = false;
+            description = ''
+              Use a pre-shared key with this peer. Both ends of the tunnel must
+              set the same key, or the tunnel won't come up.
+            '';
+          };
+          presharedKeySecret = mkOption {
+            type = types.str;
+            default = "wireguard/${name}/preshared_key";
+            defaultText = lib.literalExpression ''"wireguard/<lab name>/preshared_key"'';
+            description = "sops key in secrets.yaml holding the pre-shared key. Only used when `presharedKey` is true.";
           };
           allowedIPs = mkOption {
             type = types.listOf types.str;
