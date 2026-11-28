@@ -21,6 +21,11 @@ let
     };
   };
 
+  # Drop request headers whose names alias another header (X_Forwarded_For,
+  # X.Real.Ip, ...). Some backends (PHP, CGI, nginx) read them as the header they
+  # alias, which would let a client spoof the headers Traefik sets.
+  aliasHeadersStrategy = "delete";
+
   # HTTPS setup, only included when there are https services.
   # Certs come from security.acme (see certs.nix), not from Traefik's own ACME.
   httpsBase = {
@@ -32,11 +37,13 @@ let
           to = "websecure";
           scheme = "https";
         };
+        http.aliasHeadersStrategy = aliasHeadersStrategy;
       };
       # TLS on for every router here; the cert is picked by hostname (SNI).
       websecure = {
         address = ":443";
         http.tls = { };
+        http.aliasHeadersStrategy = aliasHeadersStrategy;
       };
     };
     dynamicConfigOptions.http.serversTransports.insecure.insecureSkipVerify = true;
@@ -44,7 +51,12 @@ let
 
   # Raw TCP: its own entrypoint on `port`, forwarded as-is.
   tcpForward = name: svc: {
-    staticConfigOptions.entryPoints.${name}.address = ":${toString svc.port}/tcp";
+    staticConfigOptions.entryPoints.${name} = {
+      address = ":${toString svc.port}/tcp";
+      # No effect on raw TCP (nothing is parsed as HTTP); set only so Traefik
+      # doesn't warn about every TCP entrypoint at startup.
+      http.aliasHeadersStrategy = aliasHeadersStrategy;
+    };
     dynamicConfigOptions.tcp = {
       routers.${name} = {
         entryPoints = [ name ];
@@ -81,15 +93,16 @@ let
         + lib.optionalString (svc.pathPrefix != null) " && PathPrefix(`${svc.pathPrefix}`)";
     in
     {
+      # Only emit `middlewares` when there is one: Traefik rejects the whole
+      # dynamic config file if it contains an empty `[http.middlewares]` table.
       dynamicConfigOptions.http = {
         routers.${name} = {
           entryPoints = [ "websecure" ];
           inherit rule;
           service = name;
-          middlewares = lib.optional svc.stripPrefix "${name}-strip";
-        };
-        middlewares = lib.optionalAttrs svc.stripPrefix {
-          "${name}-strip".stripPrefix.prefixes = [ svc.pathPrefix ];
+        }
+        // lib.optionalAttrs svc.stripPrefix {
+          middlewares = [ "${name}-strip" ];
         };
         services.${name}.loadBalancer = {
           servers = [ { url = "${scheme}://${backendHost svc}:${toString svc.port}"; } ];
@@ -97,6 +110,9 @@ let
         // lib.optionalAttrs (svc.backendTls == "insecure") {
           serversTransport = "insecure";
         };
+      }
+      // lib.optionalAttrs svc.stripPrefix {
+        middlewares."${name}-strip".stripPrefix.prefixes = [ svc.pathPrefix ];
       };
     };
 
