@@ -1,12 +1,7 @@
+# The sops-nix module itself comes from the flake input (see flake.nix).
 { ... }:
 
-let
-  # Not pinned: always the latest sops-nix master (cached by Nix for ~1 hour).
-  sops-nix = fetchTarball "https://github.com/Mic92/sops-nix/archive/master.tar.gz";
-in
 {
-  imports = [ "${sops-nix}/modules/sops" ];
-
   sops = {
     # Encrypted file, safe to commit. Edit with: sops secrets.yaml
     defaultSopsFile = ../secrets.yaml;

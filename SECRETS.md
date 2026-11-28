@@ -7,7 +7,7 @@ Secrets live in `secrets.yaml`, encrypted with [sops](https://github.com/getsops
 - `.sops.yaml` lists the age **public keys** that can decrypt `secrets.yaml`: one per deployer, one for the server.
 - Each listed key can decrypt the file on its own.
 - The server's key is derived from its SSH host key (`/etc/ssh/ssh_host_ed25519_key`). Its private half never leaves the server.
-- On deploy, `secrets.yaml` is rsynced as ciphertext. At activation the server decrypts it to `/run/secrets/<name>` (tmpfs, root-only). Nothing secret goes into the Nix store.
+- On deploy, `secrets.yaml` is copied to the host's Nix store as ciphertext. At activation the server decrypts it to `/run/secrets/<name>` (tmpfs, root-only). Nothing decrypted goes into the Nix store.
 - Secrets are declared by the `proxy` module (`mod/proxy/`) from what's in `site.nix`, and used via `config.sops.secrets.<name>.path`.
 
 Secrets the config expects:

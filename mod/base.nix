@@ -12,7 +12,10 @@
   };
 
   nix.settings = {
-    extra-experimental-features = [ "nix-command" ];
+    extra-experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
   };
 
   system.autoUpgrade = {

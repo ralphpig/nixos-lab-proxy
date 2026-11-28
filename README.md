@@ -6,10 +6,12 @@ The intent is for this to act as a single entrypoint / DMZ for any publicly expo
 
 #### Structure
 
-- `configuration.nix`: entry point. DigitalOcean setup, `stateVersion`, imports everything below.
-- `site.nix`: **this site's values** (labs, services, domains, SSH keys). Not committed.
+- `flake.nix`: entry point. Pins nixpkgs (`nixos-26.11`) and sops-nix in `flake.lock`, and defines `nixosConfigurations.nixos-lab-proxy`.
+- `configuration.nix`: DigitalOcean setup, `stateVersion`, imports the modules below.
+- `site.nix`: **this site's values** (labs, services, domains, SSH keys). Not committed, so the flake takes it as the `site` input (`--override-input site path:./site.nix`, done by `deploy.sh`).
+- `site.placeholder.nix`: the locked default for the `site` input. It refuses to build, so forgetting the override can't deploy an empty config.
 - `mod/base.nix`: general host setup (ssh, nh, neovim, packages).
-- `mod/sops.nix`: sops-nix (unpinned, tracks master).
+- `mod/sops.nix`: sops-nix settings (the module comes from the flake input).
 - `mod/proxy/`: the `proxy` module.
   - `options.nix`: the schema, with a description for every option. Start here.
   - `wireguard.nix`: one WireGuard interface per lab.
@@ -65,7 +67,7 @@ To get completion and hover docs for `proxy.*` in `site.nix`, add this to your e
 {
   "options": {
     "lab-proxy": {
-      "expr": "(import <nixpkgs/nixos> { configuration = /home/ralphpig/dev/nixos-lab-proxy/configuration.nix; }).options"
+      "expr": "(builtins.getFlake \"/home/ralphpig/dev/nixos-lab-proxy\").nixosConfigurations.nixos-lab-proxy.options"
     }
   }
 }
@@ -77,4 +79,10 @@ Stored encrypted in `secrets.yaml` (sops-nix); see `SECRETS.md`.
 
 #### Deploy
 
-`NIXOS_HOST=user@host ./deploy.sh`. The system is built locally with **your local `<nixpkgs>` channel**, not the droplet's.
+`NIXOS_HOST=user@host ./deploy.sh`. The system is built locally from the flake (nixpkgs pinned by `flake.lock`) and copied to the host; nothing is copied to `/etc/nixos`. Extra arguments go to `nixos-rebuild`.
+
+To update nixpkgs and sops-nix: `nix flake update`. To check a build without deploying:
+
+```sh
+nix build .#nixosConfigurations.nixos-lab-proxy.config.system.build.toplevel --override-input site path:./site.nix
+```

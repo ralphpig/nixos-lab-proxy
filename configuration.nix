@@ -1,11 +1,11 @@
-{ modulesPath, lib, ... }:
+# site.nix is imported by flake.nix (as the `site` input), not here.
+{ modulesPath, ... }:
 {
-  imports = lib.optional (builtins.pathExists ./do-userdata.nix) ./do-userdata.nix ++ [
+  imports = [
     (modulesPath + "/virtualisation/digital-ocean-config.nix")
     ./mod/base.nix
     ./mod/sops.nix
     ./mod/proxy
-    ./site.nix
   ];
 
   # Don't change ever
